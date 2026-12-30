@@ -1,0 +1,12 @@
+title: 약먹었개
+lang: ko
+url: https://yakmeogeotgae.github.io
+baseurl: /legal
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+exclude: [README.md]
+defaults:
+  - scope: { path: "" }
+    values: { layout: doc }
