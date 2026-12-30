@@ -13,24 +13,10 @@
   <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
 </head>
 <body>
-  <header class="top">
-    <a class="brand" href="{{ '/' | relative_url }}">
-      <img src="{{ '/assets/mascot.svg' | relative_url }}" alt="" width="36" height="36">
-      <span>약먹었개</span>
-    </a>
-  </header>
-
   <main>
-    <div class="hero">
-      <h1>{{ page.heading }}</h1>
-      {% if page.description %}<p class="lead">{{ page.description }}</p>{% endif %}
-      {% if page.effective %}
-      <dl class="meta">
-        <div><dt>시행일</dt><dd>{{ page.effective }}</dd></div>
-        <div><dt>버전</dt><dd>{{ page.version }}</dd></div>
-      </dl>
-      {% endif %}
-    </div>
+    <h1>{{ page.heading }}</h1>
+    {% if page.description %}<p class="lead">{{ page.description }}</p>{% endif %}
+    {% if page.effective %}<p class="meta">시행일 {{ page.effective }} · 버전 {{ page.version }}</p>{% endif %}
 
     {% if page.toc %}
     <details class="toc" id="toc" hidden>
@@ -40,45 +26,27 @@
     {% endif %}
 
     <article id="doc">
-{{ content }}
+{{ content | replace: '<table>', '<div class="table" role="region" aria-label="표" tabindex="0"><table>' | replace: '</table>', '</table></div>' }}
     </article>
   </main>
 
-  <footer>
-    <nav aria-label="다른 문서">
-      <a href="{{ '/terms' | relative_url }}">이용약관</a>
-      <a href="{{ '/privacy' | relative_url }}"><strong>개인정보 처리방침</strong></a>
-      <a href="{{ '/account-deletion' | relative_url }}">계정 삭제</a>
-      <a href="{{ '/support' | relative_url }}">고객 지원</a>
-    </nav>
-    <p>운영자 곽문수 · <a href="mailto:yakgae123@gmail.com">yakgae123@gmail.com</a></p>
-  </footer>
-
+  {% if page.toc %}
   <script>
-    // 글은 이 스크립트 없이도 다 보인다. 목차를 만들고, 좁은 화면에서 표를 카드로 바꿀 이름표를 단다.
+    // 글은 이 스크립트 없이도 다 보인다. 목차만 만든다.
     (function () {
-      var doc = document.getElementById('doc');
       var toc = document.getElementById('toc');
-      if (toc) {
-        doc.querySelectorAll('h2').forEach(function (heading, i) {
-          if (!heading.id) heading.id = 'section-' + (i + 1);
-          var item = document.createElement('li');
-          var link = document.createElement('a');
-          link.href = '#' + encodeURIComponent(heading.id);
-          link.textContent = heading.textContent;
-          item.appendChild(link);
-          toc.querySelector('ol').appendChild(item);
-          toc.hidden = false;
-        });
-      }
-      doc.querySelectorAll('table').forEach(function (table) {
-        var names = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) { return th.textContent; });
-        table.querySelectorAll('tbody tr').forEach(function (row) {
-          Array.prototype.forEach.call(row.cells, function (cell, i) { cell.setAttribute('data-label', names[i] || ''); });
-        });
-        table.classList.add('labeled');
+      document.querySelectorAll('#doc h2').forEach(function (heading, i) {
+        if (!heading.id) heading.id = 'section-' + (i + 1);
+        var item = document.createElement('li');
+        var link = document.createElement('a');
+        link.href = '#' + encodeURIComponent(heading.id);
+        link.textContent = heading.textContent;
+        item.appendChild(link);
+        toc.querySelector('ol').appendChild(item);
+        toc.hidden = false;
       });
     })();
   </script>
+  {% endif %}
 </body>
 </html>
